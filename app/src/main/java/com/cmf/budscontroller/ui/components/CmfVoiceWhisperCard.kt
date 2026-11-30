@@ -33,9 +33,9 @@ fun CmfVoiceWhisperCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(CmfSurface)
-            .border(1.dp, CmfBorder, RoundedCornerShape(24.dp))
+            .border(1.dp, CmfBorder, RoundedCornerShape(16.dp))
             .padding(20.dp)
     ) {
         Text(

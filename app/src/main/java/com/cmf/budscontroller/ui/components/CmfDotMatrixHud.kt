@@ -139,7 +139,7 @@ fun CmfDotMatrixHud(
                 val cellH = size.height / rows
                 val dotRadius = (cellW.coerceAtMost(cellH) * 0.38f)
 
-                val inactiveColor = Color(0xFF1C1C1E)
+                val inactiveColor = CmfSurface
                 val activeColor = vibe.accent
                 val isMusicPlaying = mediaState.isPlaying
 

@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -286,11 +287,12 @@ fun HiFiStudioBudsApp(
                             Column {
                                 Text(
                                     text = "CMF Buds Pro 2",
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    letterSpacing = (-0.3).sp,
+                                    letterSpacing = 0.3.sp,
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                     color = colorScheme.onSurface
                                 )
                                 Row(
@@ -313,7 +315,8 @@ fun HiFiStudioBudsApp(
                                     ) { connected ->
                                         Text(
                                             text = if (connected) AppStrings.statusConnected else AppStrings.statusReady,
-                                            fontSize = 12.sp,
+                                            fontSize = 10.sp,
+                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                             color = if (connected) Color(0xFF30D158) else colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -324,8 +327,9 @@ fun HiFiStudioBudsApp(
                     actions = {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(colorScheme.surfaceVariant)
+                                .border(1.dp, colorScheme.outlineVariant, RoundedCornerShape(8.dp))
                                 .clickable {
                                     onConnectClicked()
                                     showDevicePicker = true
@@ -384,19 +388,22 @@ fun HiFiStudioBudsApp(
             },
         bottomBar = {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = colorScheme.surface,
                 tonalElevation = 0.dp,
-                shadowElevation = 8.dp
+                shadowElevation = 12.dp,
+                border = BorderStroke(1.dp, colorScheme.outlineVariant)
             ) {
-                Column {
-                    HorizontalDivider(color = colorScheme.outlineVariant, thickness = 0.5.dp)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp)
-                            .then(if (scrollableNavigation) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
-                        horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp)
+                        .then(if (scrollableNavigation) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                         StudioTab.values().forEach { tab ->
                             val isSelected = currentTab == tab
                             val tabInteraction = remember(tab) { MutableInteractionSource() }
@@ -408,7 +415,7 @@ fun HiFiStudioBudsApp(
                                 label = "tab_icon_bounce"
                             )
                             val indicatorWidth by animateDpAsState(
-                                targetValue = if (isSelected) 16.dp else 4.dp,
+                                targetValue = if (isSelected) 10.dp else 0.dp,
                                 animationSpec = tween(180, easing = FastOutSlowInEasing),
                                 label = "tab_indicator_morph"
                             )
@@ -424,8 +431,8 @@ fun HiFiStudioBudsApp(
                                 verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Box(
-                                    modifier = Modifier.size(38.dp).clip(CircleShape)
-                                        .background(if (isSelected) colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent),
+                                    modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp))
+                                        .background(if (isSelected) colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(tab.icon, contentDescription = tab.label, modifier = Modifier.size(21.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }, tint = tint)
@@ -433,7 +440,8 @@ fun HiFiStudioBudsApp(
                                 Text(
                                     text = if (compactNavigation) tab.compactLabel else tab.label,
                                     fontSize = 10.sp,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                     color = tint,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -441,11 +449,10 @@ fun HiFiStudioBudsApp(
                                 )
                                 Box(
                                     Modifier.width(indicatorWidth).height(3.dp).clip(CircleShape)
-                                        .background(if (isSelected) colorScheme.primary else colorScheme.outlineVariant)
+                                        .background(if (isSelected) colorScheme.primary else Color.Transparent)
                                 )
                             }
                         }
-                    }
                 }
             }
         },
@@ -457,7 +464,7 @@ fun HiFiStudioBudsApp(
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             AnimatedContent(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -474,7 +481,7 @@ fun HiFiStudioBudsApp(
                 CompositionLocalProvider(LocalEntryStagger provides remember(tab) { EntryStagger() }) {
                     Column(
                         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
             when (tab) {
                 StudioTab.DEVICE -> {
@@ -486,7 +493,7 @@ fun HiFiStudioBudsApp(
                     ) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(containerColor = colorScheme.surface)
                         ) {
                             Column(
@@ -590,7 +597,7 @@ fun HiFiStudioBudsApp(
                             title = AppStrings.headerSmartDial,
                             subtitle = dialConfig.rotateAction.title,
                             icon = Icons.Outlined.Tune,
-                            accentColor = Color(0xFFFF9F0A),
+                            accentColor = Color(0xFFE5242A),
                             onClick = { showDialDialog = true }
                         ) {
                             Row(
@@ -694,7 +701,7 @@ fun HiFiStudioBudsApp(
                     } else {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
                             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -714,7 +721,7 @@ fun HiFiStudioBudsApp(
                         title = uiText("ВЫСОКОЕ КАЧЕСТВО ЗВУКА", "HIGH-QUALITY AUDIO"),
                         subtitle = if (codecState.isLdacEnabledOnBuds) uiText("Режим наушников включён • кодек выбирает Android", "Earbud mode on • codec selected by Android") else uiText("Режим наушников выключен", "Earbud mode off"),
                         icon = Icons.Outlined.GraphicEq,
-                        accentColor = Color(0xFFFF9F0A),
+                        accentColor = Color(0xFFE5242A),
                         onClick = { showCodecDialog = true }
                     ) {
                         Row(
@@ -766,7 +773,7 @@ fun HiFiStudioBudsApp(
                         title = uiText("ПРОСТРАНСТВЕННОЕ АУДИО 360°", "360° SPATIAL AUDIO"),
                         subtitle = "${spatialState.mode.title} • ${uiText("Вокал", "Vocal")}: ${spatialState.vocalClarity.title}",
                         icon = Icons.Outlined.SpatialAudio,
-                        accentColor = Color(0xFF64D2FF),
+                        accentColor = Color(0xFFE5242A),
                         onClick = { showSpatialDialog = true }
                     )
 
@@ -776,7 +783,7 @@ fun HiFiStudioBudsApp(
                         title = uiText("БАЛАНС КАНАЛОВ И УСИЛЕНИЕ", "CHANNEL BALANCE & BOOST"),
                         subtitle = "${uiText("Баланс", "Balance")}: ${String.format("%.1f", audioState.channelBalance)} • ${uiText("Усиление", "Boost")}: +${audioState.loudnessBoostMilliBels / 100} dB",
                         icon = Icons.Outlined.SettingsSuggest,
-                        accentColor = Color(0xFFBF5AF2),
+                        accentColor = Color(0xFFE5242A),
                         onClick = { showAudioTweaksDialog = true }
                     )
                 }
@@ -854,7 +861,7 @@ fun HiFiStudioBudsApp(
                         title = AppStrings.waterEjectTitle,
                         subtitle = if (waterState.isRunning) "${waterState.currentPhase} • [${waterState.progressSeconds}/${waterState.totalSeconds}s]" else AppStrings.waterEjectSubtitle,
                         icon = Icons.Outlined.WaterDrop,
-                        accentColor = Color(0xFF0A84FF),
+                        accentColor = Color(0xFFE5242A),
                         onClick = null
                     ) {
                         Spacer(modifier = Modifier.height(8.dp))
@@ -887,7 +894,7 @@ fun HiFiStudioBudsApp(
                             LinearProgressIndicator(
                                 progress = { animatedProgress },
                                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(5.dp).clip(RoundedCornerShape(3.dp)),
-                                color = Color(0xFF0A84FF),
+                                color = Color(0xFFE5242A),
                                 trackColor = colorScheme.surfaceVariant
                             )
                         }
@@ -899,7 +906,7 @@ fun HiFiStudioBudsApp(
                         title = uiText("ТАЙМЕР СНА И РЕЛАКС", "SLEEP TIMER & RELAX"),
                         subtitle = if (sleepState.isActive) "${uiText("Осталось", "Remaining")}: ${sleepState.minutesRemaining} ${uiText("мин", "min")} • ${sleepState.noiseType.title}" else uiText("Фоновые звуки природы и авто-отключение", "Ambient sounds with auto-stop"),
                         icon = Icons.Outlined.Bedtime,
-                        accentColor = Color(0xFF5E5CE6),
+                        accentColor = Color(0xFFE5242A),
                         onClick = { showSleepTimerDialog = true }
                     )
 
@@ -923,7 +930,7 @@ fun HiFiStudioBudsApp(
                         else if (updateState.checkError != null) uiText("Не удалось проверить GitHub. Нажмите, чтобы повторить", "Couldn't check GitHub. Tap to retry")
                         else uiText("У вас актуальная версия (${viewModel.updateManager.getCurrentVersionName()})", "You're up to date (${viewModel.updateManager.getCurrentVersionName()})"),
                         icon = Icons.Outlined.CloudDownload,
-                        accentColor = if (updateState.hasUpdate) Color(0xFF0A84FF) else if (updateState.checkError != null) Color(0xFFFF453A) else Color(0xFF30D158),
+                        accentColor = if (updateState.hasUpdate) Color(0xFFE5242A) else if (updateState.checkError != null) Color(0xFFFF453A) else Color(0xFF30D158),
                         onClick = {
                             if (updateState.hasUpdate) {
                                 if (!updateState.isDownloading) viewModel.startUpdateDownload()
@@ -943,7 +950,7 @@ fun HiFiStudioBudsApp(
                                 LinearProgressIndicator(
                                     progress = { animatedDownloadFraction },
                                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-                                    color = Color(0xFF0A84FF),
+                                    color = Color(0xFFE5242A),
                                     trackColor = colorScheme.surfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -957,7 +964,7 @@ fun HiFiStudioBudsApp(
                                         onClick = { viewModel.startUpdateDownload() },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF))
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE5242A))
                                     ) {
                                         Text(uiText("Скачать v${updateState.latestVersion}", "Download v${updateState.latestVersion}"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                     }
@@ -1017,8 +1024,8 @@ fun HiFiStudioBudsApp(
                     // Card 2: Interactive Step-by-Step Setup Guide
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
                         border = null
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -1026,8 +1033,8 @@ fun HiFiStudioBudsApp(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null, tint = Color(0xFF64D2FF), modifier = Modifier.size(20.dp))
-                                Text(uiText("ПОШАГОВАЯ ИНСТРУКЦИЯ ПОДКЛЮЧЕНИЯ", "CONNECTION GUIDE"), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF64D2FF))
+                                Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null, tint = Color(0xFFE5242A), modifier = Modifier.size(20.dp))
+                                Text(uiText("ПОШАГОВАЯ ИНСТРУКЦИЯ ПОДКЛЮЧЕНИЯ", "CONNECTION GUIDE"), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFFE5242A))
                             }
                             Spacer(modifier = Modifier.height(14.dp))
 
@@ -1127,7 +1134,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showCodecDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1174,7 +1181,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showDialDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1220,7 +1227,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showSpatialDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1271,7 +1278,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showAudioTweaksDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1312,7 +1319,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showSleepTimerDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1352,7 +1359,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showWhisperDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1398,7 +1405,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showRelayDialog = false }) { Text(AppStrings.doneBtn) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1457,7 +1464,7 @@ fun HiFiStudioBudsApp(
                 }
             },
             confirmButton = { TextButton(onClick = { showDevicePicker = false }) { Text(AppStrings.btnClose) } },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1627,9 +1634,9 @@ fun HiFiStudioBudsApp(
                         ) {
                             Column {
                                 Text(uiText("Соавтор разработки: Antigravity AI", "Development co-author: Antigravity AI"), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text("Google DeepMind Agentic Assistant", fontSize = 11.sp, color = Color(0xFF00E5FF))
+                                Text("Google DeepMind Agentic Assistant", fontSize = 11.sp, color = Color(0xFFE5242A))
                             }
-                            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFF00E5FF))
+                            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color(0xFFE5242A))
                         }
                     }
 
@@ -1684,7 +1691,7 @@ fun HiFiStudioBudsApp(
                     Text(AppStrings.btnClose)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1700,7 +1707,7 @@ fun HiFiStudioBudsApp(
                 Icon(
                     Icons.Outlined.CloudDownload,
                     contentDescription = null,
-                    tint = Color(0xFF0A84FF),
+                    tint = Color(0xFFE5242A),
                     modifier = Modifier.size(32.dp)
                 )
             },
@@ -1728,7 +1735,7 @@ fun HiFiStudioBudsApp(
                                 uiText("Что нового:", "What's new:"),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
-                                color = Color(0xFF0A84FF)
+                                color = Color(0xFFE5242A)
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -1752,7 +1759,7 @@ fun HiFiStudioBudsApp(
                                 .fillMaxWidth()
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(4.dp)),
-                            color = Color(0xFF0A84FF),
+                            color = Color(0xFFE5242A),
                             trackColor = colorScheme.surfaceVariant
                         )
                         Row(
@@ -1768,7 +1775,7 @@ fun HiFiStudioBudsApp(
                                 text = "${updateState.downloadProgress}%",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0A84FF)
+                                color = Color(0xFFE5242A)
                             )
                         }
                     }
@@ -1793,7 +1800,7 @@ fun HiFiStudioBudsApp(
                             viewModel.startUpdateDownload()
                         },
                         enabled = !updateState.isDownloading,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE5242A)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
@@ -1812,7 +1819,7 @@ fun HiFiStudioBudsApp(
                     }
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1853,20 +1860,20 @@ fun HiFiStudioBudsApp(
                     Text(AppStrings.btnCancel)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
     if (showWaterEjectSafetyDialog) {
         AlertDialog(
             onDismissRequest = { showWaterEjectSafetyDialog = false },
-            icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = Color(0xFF0A84FF), modifier = Modifier.size(36.dp)) },
+            icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = Color(0xFFE5242A), modifier = Modifier.size(36.dp)) },
             title = {
                 Text(
                     AppStrings.safetyWarningTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0A84FF)
+                    color = Color(0xFFE5242A)
                 )
             },
             text = {
@@ -1883,7 +1890,7 @@ fun HiFiStudioBudsApp(
                         showWaterEjectSafetyDialog = false
                         viewModel.startWaterEject()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE5242A)),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(AppStrings.btnStartWaterEject, fontWeight = FontWeight.Bold, color = Color.White)
@@ -1894,7 +1901,7 @@ fun HiFiStudioBudsApp(
                     Text(AppStrings.btnCancel)
                 }
             },
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 }
@@ -1958,7 +1965,7 @@ private fun FirmwareUpdateCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2016,7 +2023,7 @@ private fun EarbudListeningPresetCard(
     )
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2107,7 +2114,7 @@ private fun EarbudDeviceSettingsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2215,7 +2222,7 @@ private fun EarbudGestureCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2317,7 +2324,7 @@ private fun DualConnectionCard(
     val connectedCount = devices.count { it.isConnected }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2445,8 +2452,8 @@ fun StudioMasterEqualizerCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
         border = null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -2486,7 +2493,7 @@ fun StudioMasterEqualizerCard(
                         Icon(
                             imageVector = Icons.Outlined.FileDownload,
                             contentDescription = uiText("Импорт/экспорт JSON", "Import/export JSON"),
-                            tint = Color(0xFF64D2FF),
+                            tint = Color(0xFFE5242A),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -2587,7 +2594,7 @@ fun StudioMasterEqualizerCard(
                             path = fillPath,
                             brush = Brush.verticalGradient(
                                 listOf(
-                                    Color(0x20FF5722),
+                                    Color(0x20E5242A),
                                     Color.Transparent
                                 )
                             )
@@ -2596,13 +2603,13 @@ fun StudioMasterEqualizerCard(
                         // 2. Clean precise curve
                         drawPath(
                             path = curvePath,
-                            color = Color(0xFF0A84FF),
+                            color = Color(0xFFE5242A),
                             style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round)
                         )
 
                         // 3. Clean Band Nodes
                         points.forEach { pt ->
-                            drawCircle(color = Color(0xFF0A84FF), radius = 4.dp.toPx(), center = pt)
+                            drawCircle(color = Color(0xFFE5242A), radius = 4.dp.toPx(), center = pt)
                             drawCircle(color = Color.White, radius = 2.dp.toPx(), center = pt)
                         }
                     }
@@ -2707,7 +2714,7 @@ fun StudioMasterEqualizerCard(
                     text = "+ ${uiText("Сохранить пресет", "Save preset")}",
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0A84FF),
+                    color = Color(0xFFE5242A),
                     modifier = Modifier
                         .clickable {
                             presetNameInput = ""
@@ -2912,8 +2919,8 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
     // 1. Volume Time Distribution (На какой громкости сколько слушаю)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
         border = null
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -2960,11 +2967,11 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
                     }
                     if (midRatio > 0f) {
                         if (lowRatio > 0f) Spacer(modifier = Modifier.width(2.dp))
-                        Box(modifier = Modifier.weight(midRatio).fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFF5AC8FA), Color(0xFFFFAB40)))))
+                        Box(modifier = Modifier.weight(midRatio).fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFFC51F25), Color(0xFFFFAB40)))))
                     }
                     if (highRatio > 0f) {
                         if (lowRatio > 0f || midRatio > 0f) Spacer(modifier = Modifier.width(2.dp))
-                        Box(modifier = Modifier.weight(highRatio).fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFFFF1744), Color(0xFFFF5252)))))
+                        Box(modifier = Modifier.weight(highRatio).fillMaxHeight().background(Color(0xFFE5242A)))
                     }
                 } else {
                     Box(modifier = Modifier.fillMaxSize().background(Color(0x30FFFFFF)))
@@ -2989,14 +2996,14 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
                     title = AppStrings.volMid,
                     range = "31-70%",
                     minutes = insights.volumeStats.midVolumeMinutes,
-                    color = Color(0xFF5AC8FA),
+                    color = Color(0xFFC51F25),
                     modifier = Modifier.weight(1f)
                 )
                 VolumeStatPill(
                     title = AppStrings.volLoud,
                     range = "71-100%",
                     minutes = insights.volumeStats.highVolumeMinutes,
-                    color = Color(0xFFFF1744),
+                    color = Color(0xFFE5242A),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -3006,8 +3013,8 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
     // 2. Weekly Activity Histogram (Как часто я слушаю музыку и в какие дни)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
         border = null
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -3053,7 +3060,7 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
                         text = if (hasMins) "${day.minutes}${uiText("м", "m")}" else "-",
                             fontSize = 10.sp,
                             fontWeight = if (isPeak) FontWeight.Bold else FontWeight.SemiBold,
-                            color = if (isPeak) Color(0xFF0A84FF) else colorScheme.onSurfaceVariant
+                            color = if (isPeak) Color(0xFFE5242A) else colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Box(
@@ -3062,8 +3069,8 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
                                 .height(70.dp * animatedFraction.coerceIn(0f, 1f))
                                 .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
                                 .background(
-                                    if (isPeak) Brush.verticalGradient(listOf(Color(0xFF0A84FF), Color(0xFF5AC8FA)))
-                                    else if (hasMins) Brush.verticalGradient(listOf(Color(0xFF00E5FF), Color(0xFF0091EA)))
+                                    if (isPeak) Brush.verticalGradient(listOf(Color(0xFFE5242A), Color(0xFFC51F25)))
+                                    else if (hasMins) Brush.verticalGradient(listOf(Color.White, Color(0xFFB0B0B0)))
                                     else Brush.verticalGradient(listOf(Color(0xFF262C3D), Color(0xFF181C26)))
                                 )
                                 .border(
@@ -3098,7 +3105,7 @@ fun BudsDeepAnalyticsDashboard(insights: BudsUsageInsights) {
             title = AppStrings.caseOpensTitle,
             subtitle = if (insights.caseOpensToday > 0) "${insights.caseOpensToday} ${AppStrings.todayLabel}" else "0 ${AppStrings.todayLabel}",
             icon = Icons.Outlined.SensorDoor,
-            accentColor = Color(0xFF00E5FF)
+            accentColor = Color(0xFFE5242A)
         ) {
             Text(
                 text = "${AppStrings.totalLabel} ${insights.totalCaseOpens}",
@@ -3172,31 +3179,45 @@ fun StudioProductStage(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(colorScheme.surfaceVariant.copy(alpha = 0.96f), colorScheme.surface)
-                )
-            )
-            .border(1.dp, colorScheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
-            .padding(vertical = 16.dp, horizontal = 16.dp),
+            .clip(RoundedCornerShape(18.dp))
+            .background(colorScheme.surface)
+            .border(1.dp, colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+            .padding(vertical = 14.dp, horizontal = 14.dp),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(Modifier.matchParentSize()) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(colorScheme.primary.copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(size.width * 0.5f, size.height * 0.38f),
-                    radius = size.width * 0.58f
-                ),
-                radius = size.width * 0.58f,
-                center = Offset(size.width * 0.5f, size.height * 0.38f)
-            )
-        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = uiText("УСТРОЙСТВО / 01", "DEVICE / 01"),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    color = colorScheme.onSurfaceVariant
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(
+                        Modifier.size(6.dp).clip(CircleShape)
+                            .background(if (isConnected) colorScheme.primary else colorScheme.outline)
+                    )
+                    Text(
+                        text = if (isConnected) uiText("НА СВЯЗИ", "CONNECTED") else uiText("ОЖИДАНИЕ", "STANDBY"),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        color = if (isConnected) colorScheme.onSurface else colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -3259,9 +3280,9 @@ fun StudioProductStage(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     MiniBatteryTag(name = "L", percent = battery.leftPercent, isCharging = battery.isLeftCharging)
-                    Box(modifier = Modifier.width(1.dp).height(16.dp).background(Color(0xFF2C2C2E)))
+                    Box(modifier = Modifier.width(1.dp).height(16.dp).background(colorScheme.outlineVariant))
                     MiniBatteryTag(name = AppStrings.batteryCase, percent = battery.casePercent, isCharging = battery.isCaseCharging)
-                    Box(modifier = Modifier.width(1.dp).height(16.dp).background(Color(0xFF2C2C2E)))
+                    Box(modifier = Modifier.width(1.dp).height(16.dp).background(colorScheme.outlineVariant))
                     MiniBatteryTag(name = "R", percent = battery.rightPercent, isCharging = battery.isRightCharging)
                 }
             }
@@ -3350,9 +3371,9 @@ fun StudioNoiseControlBar(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
-        border = null
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
+        border = BorderStroke(1.dp, colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -3407,7 +3428,7 @@ fun StudioNoiseControlBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF000000))
+                    .background(colorScheme.surfaceVariant)
                     .padding(3.dp)
             ) {
                 val totalWidth = maxWidth
@@ -3442,8 +3463,8 @@ fun StudioNoiseControlBar(
                         .offset(x = animatedOffset)
                         .width(animatedWidth)
                         .height(dimens.controlTouchTarget)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF252830))
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.White)
                 )
 
                 // 3 Options placed on top of the sliding glass track
@@ -3461,12 +3482,12 @@ fun StudioNoiseControlBar(
                     modes.forEach { (mode, title, icon) ->
                         val isSelected = currentMode == mode
                         val textColor by animateColorAsState(
-                            targetValue = if (isSelected) Color.White else Color(0xFF8E95A5),
+                            targetValue = if (isSelected) Color.Black else colorScheme.onSurfaceVariant,
                             animationSpec = tween(220),
                             label = "noise_text_color"
                         )
                         val iconColor by animateColorAsState(
-                            targetValue = if (isSelected) Color(0xFF0A84FF) else Color(0xFF6C7385),
+                            targetValue = if (isSelected) Color.Black else colorScheme.onSurfaceVariant,
                             animationSpec = tween(220),
                             label = "noise_icon_color"
                         )
@@ -3475,7 +3496,7 @@ fun StudioNoiseControlBar(
                             modifier = Modifier
                                 .weight(if (mode == AncMode.TRANSPARENCY) 1.25f else 1f)
                                 .heightIn(min = dimens.controlTouchTarget)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable(
                                     interactionSource = remember(mode) { MutableInteractionSource() },
                                     indication = null
@@ -3644,9 +3665,9 @@ fun BentoCard(
                 .fillMaxWidth()
                 .animateContentSize(spring(dampingRatio = 0.82f, stiffness = 420f))
                 .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
-                .border(1.dp, cardOutline, RoundedCornerShape(20.dp))
+                .border(1.dp, cardOutline, RoundedCornerShape(14.dp))
                 .then(if (onClick != null) Modifier.clickable(interactionSource = interactionSource, indication = null) { onClick() } else Modifier),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -3689,9 +3710,10 @@ fun BentoCard(
 
                 Text(
                     text = title,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.1.sp,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    letterSpacing = 0.45.sp,
                     color = colorScheme.onSurface
                 )
 

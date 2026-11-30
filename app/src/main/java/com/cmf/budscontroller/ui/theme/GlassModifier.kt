@@ -98,7 +98,7 @@ private const val LIQUID_GLASS_SHADER_SRC = """
  * Applies high-end frosted gray glass styling with physical refraction and specular borders.
  */
 fun Modifier.liquidGrayGlass(
-    shape: Shape = RoundedCornerShape(26.dp),
+    shape: Shape = RoundedCornerShape(16.dp),
     borderWidth: Dp = 1.dp,
     borderBrush: Brush = LiquidGlassBorderBrush,
     bgBrush: Brush = LiquidGlassBackgroundBrush

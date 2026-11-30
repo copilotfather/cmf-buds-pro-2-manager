@@ -31,6 +31,7 @@ class AdbToolbox:
         self.root.title("ADB Toolbox // Phone Manager")
         self.root.geometry("620x520")
         self.root.resizable(False, False)
+        self._configure_style()
 
         self.status_var = tk.StringVar(value="Disconnected")
         self.battery_var = tk.StringVar(value="—")
@@ -39,6 +40,21 @@ class AdbToolbox:
         self.refresh()
         self.auto_refresh()
         self.root.after(50, self._process_ui_events)
+
+    def _configure_style(self):
+        self.root.configure(bg="#000000")
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+        style.configure(".", background="#111111", foreground="#F2F2F2", font=("Segoe UI", 9))
+        style.configure("TFrame", background="#000000")
+        style.configure("TLabelframe", background="#111111", bordercolor="#303030", relief="solid")
+        style.configure("TLabelframe.Label", background="#111111", foreground="#E5242A", font=("Consolas", 9, "bold"))
+        style.configure("TLabel", background="#111111", foreground="#F2F2F2")
+        style.configure("TButton", background="#222222", foreground="#F2F2F2", bordercolor="#383838", padding=(12, 7), font=("Segoe UI", 9, "bold"))
+        style.map("TButton", background=[("active", "#303030"), ("disabled", "#171717")], foreground=[("disabled", "#777777")])
+        style.configure("Accent.TButton", background="#E5242A", foreground="#FFFFFF", bordercolor="#E5242A")
+        style.map("Accent.TButton", background=[("active", "#C51F25"), ("disabled", "#4B1719")])
+        style.configure("TEntry", fieldbackground="#090909", background="#222222", foreground="#F2F2F2", bordercolor="#383838", padding=6)
 
     def _process_ui_events(self):
         while True:
@@ -60,7 +76,7 @@ class AdbToolbox:
         frame = ttk.Frame(self.root, padding=pad)
         frame.pack(fill="both", expand=True)
 
-        ttk.Label(frame, text="ADB Toolbox // Phone Manager", font=("Segoe UI", 14, "bold")).pack(pady=(0, 8))
+        ttk.Label(frame, text="SYSTEM  /  ADB TOOLBOX", font=("Consolas", 15, "bold"), foreground="#F2F2F2").pack(anchor="w", pady=(2, 12))
 
         # Status
         st = ttk.LabelFrame(frame, text="Device", padding=8)
@@ -69,7 +85,7 @@ class AdbToolbox:
         ttk.Label(st, textvariable=self.status_var).grid(row=0, column=1, sticky="w", padx=8)
         ttk.Label(st, text="Battery:").grid(row=1, column=0, sticky="w")
         ttk.Label(st, textvariable=self.battery_var).grid(row=1, column=1, sticky="w", padx=8)
-        ttk.Button(st, text="Refresh", command=self.refresh).grid(row=2, column=0, columnspan=2, pady=(6, 0))
+        ttk.Button(st, text="Refresh", command=self.refresh, style="Accent.TButton").grid(row=2, column=0, columnspan=2, pady=(6, 0))
 
         # Quick actions
         qa = ttk.LabelFrame(frame, text="Quick actions", padding=8)
@@ -91,12 +107,12 @@ class AdbToolbox:
         sh.pack(fill="x", pady=6)
         self.cmd_entry = ttk.Entry(sh, width=70)
         self.cmd_entry.pack(fill="x")
-        ttk.Button(sh, text="Run", command=self.run_shell).pack(pady=(6, 0))
+        ttk.Button(sh, text="Run", command=self.run_shell, style="Accent.TButton").pack(pady=(6, 0))
 
         # Log
         logf = ttk.LabelFrame(frame, text="Log", padding=8)
         logf.pack(fill="both", expand=True, pady=6)
-        self.log = tk.Text(logf, height=10, state="disabled", wrap="word")
+        self.log = tk.Text(logf, height=10, state="disabled", wrap="word", bg="#080808", fg="#D8D8D8", insertbackground="#E5242A", selectbackground="#E5242A", relief="flat", font=("Consolas", 9), padx=8, pady=8)
         self.log.pack(fill="both", expand=True)
 
     def log_msg(self, msg):

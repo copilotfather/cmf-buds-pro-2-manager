@@ -52,9 +52,9 @@ fun AdvancedAudioLabCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(CmfGlassCardBrush)
-            .border(1.2.dp, CmfGlassBorderBrush, RoundedCornerShape(22.dp))
+            .border(1.2.dp, CmfGlassBorderBrush, RoundedCornerShape(16.dp))
             .padding(16.dp)
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)

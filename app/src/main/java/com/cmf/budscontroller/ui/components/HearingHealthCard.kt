@@ -55,7 +55,7 @@ fun HearingHealthCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.verticalGradient(listOf(Color(0x15FFFFFF), Color(0x08FFFFFF)))
@@ -142,7 +142,7 @@ fun HearingHealthCard(
                     .fillMaxWidth()
                     .height(9.dp)
                     .clip(RoundedCornerShape(5.dp))
-                    .background(Color(0xFF0C0E14))
+                    .background(colorScheme.surfaceVariant)
                     .border(1.dp, Color(0x20FFFFFF), RoundedCornerShape(5.dp))
             ) {
                 Box(
@@ -173,7 +173,7 @@ fun HearingHealthCard(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF0D0F14))
+                        .background(colorScheme.surfaceVariant)
                         .border(1.dp, Color(0x15FFFFFF), RoundedCornerShape(12.dp))
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
@@ -185,7 +185,7 @@ fun HearingHealthCard(
                             imageVector = Icons.Outlined.Schedule,
                             contentDescription = null,
                             modifier = Modifier.size(15.dp),
-                            tint = Color(0xFF64D2FF)
+                            tint = Color.White
                         )
                         Column {
                             Text(if (AppStrings.isRussian) "СЕССИЯ" else "SESSION", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = CmfTextDisabled)
@@ -199,7 +199,7 @@ fun HearingHealthCard(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF0D0F14))
+                        .background(colorScheme.surfaceVariant)
                         .border(1.dp, Color(0x15FFFFFF), RoundedCornerShape(12.dp))
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
@@ -241,7 +241,7 @@ fun HearingHealthCard(
                         Icon(
                             imageVector = Icons.Outlined.Warning,
                             contentDescription = null,
-                            tint = Color(0xFFFF5722),
+                            tint = Color(0xFFE5242A),
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -256,7 +256,7 @@ fun HearingHealthCard(
                         onClick = onResetSession,
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = Color(0xFFFF5722),
+                            containerColor = Color(0xFFE5242A),
                             contentColor = Color.White
                         ),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)

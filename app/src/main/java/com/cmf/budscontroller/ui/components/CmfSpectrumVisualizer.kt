@@ -131,7 +131,7 @@ fun CmfSpectrumVisualizer(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = androidx.compose.material3.CardDefaults.outlinedCardBorder()
     ) {
@@ -198,7 +198,7 @@ fun CmfSpectrumVisualizer(
                     .fillMaxWidth()
                     .height(64.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF0C0E14))
+                    .background(Color(0xFF080808))
                     .border(1.dp, Color(0x20FFFFFF), RoundedCornerShape(14.dp))
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
@@ -212,7 +212,7 @@ fun CmfSpectrumVisualizer(
                     val top = size.height - height
                     drawRoundRect(
                         brush = Brush.verticalGradient(
-                            colors = listOf(accent, Color(0xFF00E676)),
+                            colors = listOf(accent, Color(0xFFC51F25)),
                             startY = top,
                             endY = size.height
                         ),

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CmfIconBolt(
     modifier: Modifier = Modifier.size(16.dp),
-    tint: Color = Color(0xFFFF4400)
+    tint: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -150,7 +150,7 @@ fun CmfIconSkipPrevious(
 @Composable
 fun CmfIconRotateCcw(
     modifier: Modifier = Modifier.size(22.dp),
-    tint: Color = Color(0xFFFF4400)
+    tint: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -182,7 +182,7 @@ fun CmfIconRotateCcw(
 @Composable
 fun CmfIconRotateCw(
     modifier: Modifier = Modifier.size(22.dp),
-    tint: Color = Color(0xFFFF4400)
+    tint: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -214,7 +214,7 @@ fun CmfIconRotateCw(
 @Composable
 fun CmfIconWaterDrop(
     modifier: Modifier = Modifier.size(22.dp),
-    tint: Color = Color(0xFF00E5FF)
+    tint: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -246,7 +246,7 @@ fun CmfIconWaterDrop(
 @Composable
 fun CmfIconSpatial3D(
     modifier: Modifier = Modifier.size(22.dp),
-    tint: Color = Color(0xFFFF4400)
+    tint: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -342,7 +342,7 @@ fun CmfIconSpeaker(
 @Composable
 fun CmfIconDialKnob(
     modifier: Modifier = Modifier.size(26.dp),
-    tint: Color = Color(0xFFFF4400)
+    tint: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -522,7 +522,7 @@ fun CmfIconEarbudsHero(
 fun CmfIconCaseSmartDial(
     modifier: Modifier = Modifier.size(24.dp),
     tint: Color = Color.White,
-    accent: Color = Color(0xFFFF9500)
+    accent: Color = Color(0xFFE5242A)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width

@@ -29,9 +29,9 @@ fun CmfGameModeSection(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(CmfSurface)
-            .border(1.5.dp, CmfBorder, RoundedCornerShape(26.dp))
+            .border(1.5.dp, CmfBorder, RoundedCornerShape(16.dp))
             .padding(horizontal = 22.dp, vertical = 18.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

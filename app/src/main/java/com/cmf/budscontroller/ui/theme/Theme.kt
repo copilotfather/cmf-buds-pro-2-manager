@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.dp
 val LocalVibeTheme = staticCompositionLocalOf { VibeColorTheme.CMF_ORANGE }
 
 data class CmfAdaptiveDimens(
-    val cardPadding: Dp = 15.dp,
-    val cardCorner: Dp = 20.dp,
-    val cardSpacing: Dp = 11.dp,
-    val spacerLarge: Dp = 14.dp,
-    val spacerMedium: Dp = 10.dp,
-    val spacerSmall: Dp = 6.dp,
+    val cardPadding: Dp = 16.dp,
+    val cardCorner: Dp = 16.dp,
+    val cardSpacing: Dp = 10.dp,
+    val spacerLarge: Dp = 12.dp,
+    val spacerMedium: Dp = 8.dp,
+    val spacerSmall: Dp = 4.dp,
     val dialSize: Dp = 50.dp,
     val playButtonSize: Dp = 50.dp,
     val skipButtonSize: Dp = 42.dp,
@@ -35,9 +35,9 @@ data class CmfAdaptiveDimens(
 val LocalCmfDimens = staticCompositionLocalOf { CmfAdaptiveDimens() }
 
 val VibeShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp)
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(16.dp)
 )
 
 @Composable
@@ -62,8 +62,8 @@ fun CMFTheme(
         if (isCompact) {
             CmfAdaptiveDimens(
                 cardPadding = 14.dp,
-                cardCorner = 22.dp,
-                cardSpacing = 10.dp,
+                cardCorner = 14.dp,
+                cardSpacing = 9.dp,
                 spacerLarge = 12.dp,
                 spacerMedium = 8.dp,
                 spacerSmall = 4.dp,
@@ -75,9 +75,9 @@ fun CMFTheme(
             )
         } else {
             CmfAdaptiveDimens(
-                cardPadding = 18.dp,
-                cardCorner = 26.dp,
-                cardSpacing = 12.dp,
+                cardPadding = 16.dp,
+                cardCorner = 16.dp,
+                cardSpacing = 10.dp,
                 spacerLarge = 14.dp,
                 spacerMedium = 10.dp,
                 spacerSmall = 6.dp,

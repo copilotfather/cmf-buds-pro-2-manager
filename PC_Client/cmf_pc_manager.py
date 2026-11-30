@@ -27,8 +27,9 @@ class CmfPcManager:
     def __init__(self, root):
         self.root = root
         self.root.title("CMF Buds Pro 2 // PC Manager")
-        self.root.geometry("520x420")
+        self.root.geometry("560x460")
         self.root.resizable(False, False)
+        self._configure_style()
 
         self.sock = None
         self.running = False
@@ -43,6 +44,25 @@ class CmfPcManager:
         self.build_ui()
         self.refresh_devices()
         self.root.after(50, self._process_ui_events)
+
+    def _configure_style(self):
+        self.root.configure(bg="#000000")
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+        style.configure(".", background="#111111", foreground="#F2F2F2", font=("Segoe UI", 9))
+        style.configure("TFrame", background="#000000")
+        style.configure("TLabelframe", background="#111111", bordercolor="#303030", relief="solid")
+        style.configure("TLabelframe.Label", background="#111111", foreground="#E5242A", font=("Consolas", 9, "bold"))
+        style.configure("TLabel", background="#111111", foreground="#F2F2F2")
+        style.configure("TButton", background="#222222", foreground="#F2F2F2", bordercolor="#383838", padding=(12, 7), font=("Segoe UI", 9, "bold"))
+        style.map("TButton", background=[("active", "#303030"), ("disabled", "#171717")], foreground=[("disabled", "#777777")])
+        style.configure("Accent.TButton", background="#E5242A", foreground="#FFFFFF", bordercolor="#E5242A")
+        style.map("Accent.TButton", background=[("active", "#C51F25"), ("disabled", "#4B1719")])
+        style.configure("TCombobox", fieldbackground="#090909", background="#222222", foreground="#F2F2F2", arrowcolor="#E5242A", bordercolor="#383838", padding=6)
+        style.map("TCombobox", fieldbackground=[("readonly", "#090909")], foreground=[("readonly", "#F2F2F2")])
+        self.root.option_add("*TCombobox*Listbox.background", "#090909")
+        self.root.option_add("*TCombobox*Listbox.foreground", "#F2F2F2")
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#E5242A")
 
     def _process_ui_events(self):
         while True:
@@ -64,7 +84,7 @@ class CmfPcManager:
         frame = ttk.Frame(self.root, padding=pad)
         frame.pack(fill="both", expand=True)
 
-        ttk.Label(frame, text="CMF Buds Pro 2 PC Manager", font=("Segoe UI", 14, "bold")).pack(pady=(0, 8))
+        ttk.Label(frame, text="CMF  /  BUDS PRO 2", font=("Consolas", 15, "bold"), foreground="#F2F2F2").pack(anchor="w", pady=(2, 12))
 
         # Device selector
         dev_frame = ttk.LabelFrame(frame, text="Audio source (Windows loopback)", padding=8)
@@ -84,7 +104,7 @@ class CmfPcManager:
         # Controls
         btn_frame = ttk.Frame(frame, padding=8)
         btn_frame.pack(fill="x", pady=6)
-        self.start_btn = ttk.Button(btn_frame, text="Start relay", command=self.start)
+        self.start_btn = ttk.Button(btn_frame, text="Start relay", command=self.start, style="Accent.TButton")
         self.start_btn.pack(side="left", padx=4)
         self.stop_btn = ttk.Button(btn_frame, text="Stop", command=self.stop, state="disabled")
         self.stop_btn.pack(side="left", padx=4)
@@ -95,7 +115,7 @@ class CmfPcManager:
         # Log
         log_frame = ttk.LabelFrame(frame, text="Log", padding=8)
         log_frame.pack(fill="both", expand=True, pady=6)
-        self.log = tk.Text(log_frame, height=8, state="disabled", wrap="word")
+        self.log = tk.Text(log_frame, height=8, state="disabled", wrap="word", bg="#080808", fg="#D8D8D8", insertbackground="#E5242A", selectbackground="#E5242A", relief="flat", font=("Consolas", 9), padx=8, pady=8)
         self.log.pack(fill="both", expand=True)
 
     def log_msg(self, msg):
