@@ -36,6 +36,8 @@ import com.cmf.budscontroller.ui.theme.*
 fun FindMyBudsCard(
     isChirping: Boolean,
     lastLocation: DisconnectLocation?,
+    locationTrackingEnabled: Boolean,
+    onLocationTrackingChanged: (Boolean) -> Unit,
     onStartChirp: (left: Boolean, right: Boolean) -> Unit,
     onStopChirp: () -> Unit,
     onClearLocation: () -> Unit,
@@ -178,6 +180,28 @@ fun FindMyBudsCard(
                 letterSpacing = 1.sp,
                 fontFamily = FontFamily.Default
             )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (AppStrings.isRussian) "Сохранять последнюю геопозицию телефона" else "Save the phone's last known location",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = CmfTextPrimary
+                )
+                Text(
+                    text = if (AppStrings.isRussian) "Только на устройстве, при отключении наушников" else "On this device only, when earbuds disconnect",
+                    fontSize = 11.sp,
+                    color = CmfTextSecondary
+                )
+            }
+            Switch(checked = locationTrackingEnabled, onCheckedChange = onLocationTrackingChanged)
         }
 
         AnimatedVisibility(

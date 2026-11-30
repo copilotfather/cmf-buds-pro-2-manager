@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CMF Pro Control</string>
+    <string name="app_name">CMF Buds Pro 2 Manager</string>
     <string name="tile_anc_label">CMF Шумоподавление</string>
     <string name="tile_game_label">CMF Игровой режим</string>
     <string name="status_connected">Подключено</string>

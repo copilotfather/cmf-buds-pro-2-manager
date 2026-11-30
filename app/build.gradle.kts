@@ -8,7 +8,18 @@ import java.util.Properties
 
 android {
     namespace = "com.cmf.budscontroller"
-    compileSdk = 35
+    compileSdk = 36
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+        }
+        create("play") {
+            dimension = "distribution"
+            targetSdk = 36
+        }
+    }
 
     defaultConfig {
         applicationId = "com.cmf.budscontroller"
@@ -73,6 +84,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

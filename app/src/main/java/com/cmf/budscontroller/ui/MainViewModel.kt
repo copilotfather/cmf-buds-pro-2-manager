@@ -1,6 +1,7 @@
 package com.cmf.budscontroller.ui
 
 import android.app.Application
+import com.cmf.budscontroller.BuildConfig
 import android.bluetooth.BluetoothAdapter
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -109,6 +110,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val findMyBudsManager = FindMyBudsManager(application)
     val isChirping: StateFlow<Boolean> = findMyBudsManager.isChirping
     val lastLocation: StateFlow<DisconnectLocation?> = findMyBudsManager.lastLocation
+    val locationTrackingEnabled: StateFlow<Boolean> = findMyBudsManager.locationTrackingEnabled
 
     val audioEffectsManager = AudioEffectsManager(application)
     val audioState: StateFlow<AudioProcessingState> = audioEffectsManager.state
@@ -189,7 +191,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Monitor connection and battery
         viewModelScope.launch {
             // Background check for GitHub updates silently
-            updateManager.checkForUpdates()
+            if (BuildConfig.FLAVOR != "play") updateManager.checkForUpdates()
         }
         viewModelScope.launch {
             var previouslyConnected = false
@@ -370,6 +372,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearLastLocation() {
         findMyBudsManager.clearLastLocation()
+    }
+
+    fun setLocationTrackingEnabled(enabled: Boolean) {
+        findMyBudsManager.setLocationTrackingEnabled(enabled)
     }
 
     // Audio Tweaks & Equalizer

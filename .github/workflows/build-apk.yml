@@ -29,10 +29,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Accept Android SDK Licenses & Install Platform 35
+      - name: Accept Android SDK Licenses & Install Platform 36
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
 
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
@@ -58,17 +58,17 @@ jobs:
 
       - name: Build and Prepare APK
         run: |
-          ./gradlew testDebugUnitTest assembleRelease --stacktrace
+          ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest assembleGithubRelease --stacktrace
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            if [ ! -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            if [ ! -f "app/build/outputs/apk/github/release/app-github-release.apk" ]; then
               echo "A signed release APK is required; refusing to publish an unsigned APK." >&2
               exit 1
             fi
-            cp app/build/outputs/apk/release/app-release.apk CMF_Buds_Pro_2_Manager.apk
-          elif [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
-            cp app/build/outputs/apk/release/app-release.apk CMF_Buds_Pro_2_Manager.apk
-          elif [ -f "app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
-            cp app/build/outputs/apk/release/app-release-unsigned.apk CMF_Buds_Pro_2_Manager.apk
+            cp app/build/outputs/apk/github/release/app-github-release.apk CMF_Buds_Pro_2_Manager.apk
+          elif [ -f "app/build/outputs/apk/github/release/app-github-release.apk" ]; then
+            cp app/build/outputs/apk/github/release/app-github-release.apk CMF_Buds_Pro_2_Manager.apk
+          elif [ -f "app/build/outputs/apk/github/release/app-github-release-unsigned.apk" ]; then
+            cp app/build/outputs/apk/github/release/app-github-release-unsigned.apk CMF_Buds_Pro_2_Manager.apk
           else
             echo "Release APK was not produced" >&2
             exit 1

@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.cmf.budscontroller.R
+import com.cmf.budscontroller.BuildConfig
 import com.cmf.budscontroller.analytics.BudsUsageInsights
 import com.cmf.budscontroller.audio.SpatialMode
 import com.cmf.budscontroller.audio.VocalClarity
@@ -145,9 +146,9 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
             permissions.add(Manifest.permission.BLUETOOTH_SCAN)
+        } else {
+            permissions.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
-        permissions.add(Manifest.permission.RECORD_AUDIO)
-        permissions.add(Manifest.permission.ACCESS_FINE_LOCATION)
 
         val needed = permissions.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
@@ -160,12 +161,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (!viewModel.deviceStatus.value.isConnected) {
-            checkAndRequestPermissions()
-        }
-    }
 }
 
 private fun uiText(russian: String, english: String): String =
@@ -236,6 +231,29 @@ fun HiFiStudioBudsApp(
     val mediaState by viewModel.mediaState.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
     val firmwareCheck by viewModel.firmwareCheck.collectAsState()
+    val context = LocalContext.current
+    var pendingMicrophoneAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val microphonePermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) pendingMicrophoneAction?.invoke()
+        pendingMicrophoneAction = null
+    }
+    val locationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+            viewModel.setLocationTrackingEnabled(true)
+        }
+    }
+    fun runWithMicrophonePermission(action: () -> Unit) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            action()
+        } else {
+            pendingMicrophoneAction = action
+            microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
 
     var currentTab by rememberSaveable { mutableStateOf(StudioTab.DEVICE) }
     var showDevicePicker by remember { mutableStateOf(false) }
@@ -257,15 +275,14 @@ fun HiFiStudioBudsApp(
     var chirpRight by remember { mutableStateOf(true) }
     var showWaterEjectSafetyDialog by remember { mutableStateOf(false) }
 
-    // Auto-popup when update is detected
+    // GitHub builds offer APK updates; Play builds update through Google Play.
     LaunchedEffect(updateState.hasUpdate, updateState.latestVersion) {
-        if (updateState.hasUpdate) {
+        if (BuildConfig.FLAVOR != "play" && updateState.hasUpdate) {
             showUpdatePopupDialog = true
         }
     }
 
     val colorScheme = MaterialTheme.colorScheme
-    val context = LocalContext.current
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val compactNavigation = configuration.screenWidthDp < 380 || configuration.fontScale > 1.15f
     val scrollableNavigation = configuration.fontScale > 1.2f
@@ -814,9 +831,15 @@ fun HiFiStudioBudsApp(
                     )
                     com.cmf.budscontroller.ui.components.WidgetSettingsPanel()
                     val lastLocation by viewModel.lastLocation.collectAsState()
+                    val locationTrackingEnabled by viewModel.locationTrackingEnabled.collectAsState()
                     com.cmf.budscontroller.ui.components.FindMyBudsCard(
                         isChirping = isChirping,
                         lastLocation = lastLocation,
+                        locationTrackingEnabled = locationTrackingEnabled,
+                        onLocationTrackingChanged = { enabled ->
+                            if (enabled) locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                            else viewModel.setLocationTrackingEnabled(false)
+                        },
                         onStartChirp = { left, right ->
                             chirpLeft = left
                             chirpRight = right
@@ -841,7 +864,10 @@ fun HiFiStudioBudsApp(
                         subtitle = if (noiseState.isAutoAncActive) "${uiText("Активен", "Active")} • ${noiseState.noiseEnvironment} (${noiseState.currentDecibels} ${uiText("дБ", "dB")})" else uiText("Автоматическая калибровка шумоподавления по микрофону", "Automatic noise cancellation tuning via microphone"),
                         icon = Icons.Outlined.AutoMode,
                         accentColor = colorScheme.primary,
-                        onClick = { viewModel.toggleAutoAnc(!noiseState.isAutoAncActive) }
+                        onClick = {
+                            if (noiseState.isAutoAncActive) viewModel.toggleAutoAnc(false)
+                            else runWithMicrophonePermission { viewModel.toggleAutoAnc(true) }
+                        }
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -849,7 +875,10 @@ fun HiFiStudioBudsApp(
                         ) {
                             Switch(
                                 checked = noiseState.isAutoAncActive,
-                                onCheckedChange = { viewModel.toggleAutoAnc(it) },
+                                onCheckedChange = {
+                                    if (it) runWithMicrophonePermission { viewModel.toggleAutoAnc(true) }
+                                    else viewModel.toggleAutoAnc(false)
+                                },
                                 modifier = Modifier.scale(0.85f)
                             )
                         }
@@ -920,7 +949,8 @@ fun HiFiStudioBudsApp(
                         onClick = { showWhisperDialog = true }
                     )
 
-                    // GitHub Auto-Updater
+                    // GitHub Auto-Updater (not available in the Play distribution)
+                    if (BuildConfig.FLAVOR != "play") {
                     BentoCard(
                         modifier = Modifier.fillMaxWidth(),
                         title = uiText("ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ (GITHUB OTA)", "APP UPDATE (GITHUB OTA)"),
@@ -980,6 +1010,7 @@ fun HiFiStudioBudsApp(
                             }
                         }
                     }
+                    }
                 }
 
                 StudioTab.BRIDGE -> {
@@ -1016,7 +1047,11 @@ fun HiFiStudioBudsApp(
                             Spacer(modifier = Modifier.width(10.dp))
                             Switch(
                                 checked = relayState.isRunning,
-                                onCheckedChange = { viewModel.toggleAudioRelay() }
+                                onCheckedChange = { enabled ->
+                                    if (enabled && relayState.mode != RelayMode.PC_TO_EARBUDS) {
+                                        runWithMicrophonePermission { viewModel.toggleAudioRelay() }
+                                    } else viewModel.toggleAudioRelay()
+                                }
                             )
                         }
                     }
@@ -1672,7 +1707,21 @@ fun HiFiStudioBudsApp(
                     // Quick Actions
                     Text(uiText("Обновления и система", "Updates & system"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
 
-                    FilledTonalButton(
+                    TextButton(
+                        onClick = {
+                            context.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://github.com/copilotfather/cmf-buds-pro-2-manager/blob/main/PRIVACY_POLICY.md")
+                                )
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(uiText("Политика конфиденциальности", "Privacy policy"))
+                    }
+
+                    if (BuildConfig.FLAVOR != "play") FilledTonalButton(
                         onClick = {
                             viewModel.checkForUpdatesManual()
                             showSettingsDialog = false
@@ -1700,7 +1749,7 @@ fun HiFiStudioBudsApp(
     }
 
     // Auto-Popup Dialog when an update is available
-    if (showUpdatePopupDialog && updateState.hasUpdate) {
+    if (BuildConfig.FLAVOR != "play" && showUpdatePopupDialog && updateState.hasUpdate) {
         AlertDialog(
             onDismissRequest = { showUpdatePopupDialog = false },
             icon = {

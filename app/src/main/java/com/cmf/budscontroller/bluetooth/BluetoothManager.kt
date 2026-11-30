@@ -1,8 +1,10 @@
 package com.cmf.budscontroller.bluetooth
 
 import android.annotation.SuppressLint
+import android.Manifest
 import android.bluetooth.*
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
@@ -141,6 +143,9 @@ class CmfBluetoothManager private constructor() {
             while (isActive) {
                 delay(7_000) // Efficient 7-second heartbeat
                 try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        appContext?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                    ) continue
                     val adapter = BluetoothAdapter.getDefaultAdapter()
                     if (adapter == null || !adapter.isEnabled) continue
 
@@ -252,6 +257,9 @@ class CmfBluetoothManager private constructor() {
     }
 
     fun checkProfileBattery() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            appContext?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) return
         val hsDevices = try { headsetProfile?.connectedDevices } catch (_: Exception) { null }
         val a2dpDevices = try { a2dpProfile?.connectedDevices } catch (_: Exception) { null }
         val connectedList = (hsDevices.orEmpty() + a2dpDevices.orEmpty())
@@ -354,7 +362,7 @@ class CmfBluetoothManager private constructor() {
         if (device != null && (isExcludedWatchOrNonHeadset(device) || !isCmfOrNothingDevice(device))) return
         if (level in 0..100) {
             val cur = _deviceStatus.value.battery
-            val devName = try { device?.name ?: _deviceStatus.value.deviceName } catch (_: Exception) { _deviceStatus.value.deviceName }
+            val devName = _deviceStatus.value.deviceName
             _deviceStatus.value = _deviceStatus.value.copy(
                 isConnected = true,
                 deviceName = devName,
@@ -406,7 +414,9 @@ class CmfBluetoothManager private constructor() {
     @SuppressLint("MissingPermission")
     fun connectGattClient(context: Context, device: BluetoothDevice) {
         try {
-            bluetoothGatt?.close()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                appContext?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+            ) bluetoothGatt?.close()
         } catch (_: Exception) {}
         bluetoothGatt = null
         gattWriteChar = null
@@ -865,6 +875,9 @@ class CmfBluetoothManager private constructor() {
      * if SPP is unavailable or fails, automatically dispatches via BLE GATT write!
      */
     suspend fun sendPacket(packet: ByteArray): Boolean = sendMutex.withLock {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            appContext?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) return@withLock false
         withContext(Dispatchers.IO) {
             // 1. Try SPP RFCOMM
             val out = outputStream
@@ -1617,7 +1630,9 @@ class CmfBluetoothManager private constructor() {
             socket?.close()
         } catch (_: Exception) {}
         try {
-            bluetoothGatt?.close()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                appContext?.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+            ) bluetoothGatt?.close()
         } catch (_: Exception) {}
         bluetoothGatt = null
         gattWriteChar = null

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
 import android.location.LocationManager
+import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -34,6 +35,14 @@ class FindMyBudsManager(private val context: Context) {
     private val _lastLocation = MutableStateFlow<DisconnectLocation?>(null)
     val lastLocation: StateFlow<DisconnectLocation?> = _lastLocation.asStateFlow()
     private val locationPrefs = context.getSharedPreferences("buds_location", Context.MODE_PRIVATE)
+    private val _locationTrackingEnabled = MutableStateFlow(locationPrefs.getBoolean("tracking_enabled", false))
+    val locationTrackingEnabled: StateFlow<Boolean> = _locationTrackingEnabled.asStateFlow()
+
+    fun setLocationTrackingEnabled(enabled: Boolean) {
+        locationPrefs.edit().putBoolean("tracking_enabled", enabled).apply()
+        _locationTrackingEnabled.value = enabled
+        if (!enabled) clearLastLocation()
+    }
 
     init {
         if (locationPrefs.contains("time")) {
@@ -237,6 +246,10 @@ class FindMyBudsManager(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     fun recordDisconnectLocation() {
+        if (!_locationTrackingEnabled.value) return
+        val hasLocationPermission = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (!hasLocationPermission) return
         try {
             val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
             val loc: Location? = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)

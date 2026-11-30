@@ -19,6 +19,7 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.compose.runtime.Immutable
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.cmf.budscontroller.i18n.AppStrings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -364,11 +365,12 @@ class CmfMediaTracker private constructor(private val context: Context) {
             addAction("com.miui.player.metachanged")
         }
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.registerReceiver(broadcastReceiver, filter, Context.RECEIVER_EXPORTED)
-            } else {
-                context.registerReceiver(broadcastReceiver, filter)
-            }
+            ContextCompat.registerReceiver(
+                context,
+                broadcastReceiver,
+                filter,
+                ContextCompat.RECEIVER_EXPORTED
+            )
         } catch (e: Exception) {
             Log.w(TAG, "Cannot register broadcast receiver", e)
         }
