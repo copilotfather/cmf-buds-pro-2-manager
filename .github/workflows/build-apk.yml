@@ -107,7 +107,7 @@ jobs:
           from pathlib import Path
           tag = os.environ["RELEASE_TAG"]
           url = f"https://github.com/copilotfather/cmf-buds-pro-2-manager/releases/tag/{tag}"
-          notes = Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8").strip()
+          notes = Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8").split("\n---", 1)[0].strip()
           content = f"🚀 **CMF Buds Pro 2 Manager {tag}**\n\n{notes}\n\n[Download APK]({url})"
           if len(content) > 1900:
               content = content[:1897] + "..."

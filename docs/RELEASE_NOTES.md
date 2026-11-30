@@ -6,12 +6,6 @@
 - Updated navigation, device overview, noise controls, analytics, audio cards and the Watch page with a consistent minimal layout.
 - Restyled the Windows relay manager and ADB toolbox to match.
 
-### Новое
-
-- Полностью обновлён дизайн в стиле Nothing: матовые чёрно-белые поверхности, красные акценты и строгая геометрия карточек.
-- Обновлены навигация, экран устройства, шумоподавление, аналитика, аудио-карточки и страница часов.
-- Менеджер аудиомоста и ADB Toolbox для Windows приведены к тому же стилю.
-
 ---
 
 ## v2.4.6 · Sound Studio
