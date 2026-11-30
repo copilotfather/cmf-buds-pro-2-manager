@@ -1,6 +1,6 @@
 {
-  "versionName": "2.4.5",
-  "versionCode": 2523,
-  "downloadUrl": "https://github.com/copilotfather/cmf-buds-pro-2-manager/releases/download/v2.4.5/CMF_Buds_Pro_2_Manager.apk",
-  "releaseNotes": "НОВОЕ: режим «Комфортное управление» в Настройках увеличивает зоны нажатия до 56 dp. Настройка сохраняется после перезапуска.\n\nNEW: Comfortable Controls in Settings increases tap targets to 56 dp. Your choice is saved across restarts.\n\nВажно для пользователей v2.4.3: из-за смены ключа подписи удалите v2.4.3 перед установкой. Для v2.4.4 переустановка не нужна.\n\nFor v2.4.3 users: the signing key changed, so uninstall v2.4.3 before installing. No reinstall is needed for v2.4.4."
+  "versionName": "2.4.7",
+  "versionCode": 2525,
+  "downloadUrl": "https://github.com/copilotfather/cmf-buds-pro-2-manager/releases/download/v2.4.7/CMF_Buds_Pro_2_Manager.apk",
+  "releaseNotes": "НОВОЕ: полностью обновлён дизайн в стиле Nothing — матовые чёрно-белые поверхности, красные акценты и строгая геометрия. Переработаны навигация, экран устройства, шумоподавление, аналитика и страница часов. Обновлены Windows Manager и ADB Toolbox.\n\nNEW: complete Nothing-inspired visual refresh with matte monochrome surfaces, signal-red accents and sharper geometry. Updated navigation, device overview, noise controls, analytics and the Watch page. Windows Manager and ADB Toolbox now match."
 }

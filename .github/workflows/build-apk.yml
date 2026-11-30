@@ -104,9 +104,14 @@ jobs:
           if [ -n "$DISCORD_WEBHOOK" ]; then
             python - <<'PY' > discord-payload.json
           import json, os
+          from pathlib import Path
           tag = os.environ["RELEASE_TAG"]
           url = f"https://github.com/copilotfather/cmf-buds-pro-2-manager/releases/tag/{tag}"
-          print(json.dumps({"content": f"CMF Buds Pro 2 Manager {tag} is released: {url}"}))
+          notes = Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8").strip()
+          content = f"🚀 **CMF Buds Pro 2 Manager {tag}**\n\n{notes}\n\n[Download APK]({url})"
+          if len(content) > 1900:
+              content = content[:1897] + "..."
+          print(json.dumps({"content": content}, ensure_ascii=False))
           PY
             curl --fail --silent --show-error -H "Content-Type: application/json" --data-binary @discord-payload.json "$DISCORD_WEBHOOK"
           else

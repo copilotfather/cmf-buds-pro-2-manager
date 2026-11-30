@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.7 — Nothing Edition
+- Replaced glass effects with a matte monochrome interface and restrained signal-red accents.
+- Reworked navigation, device status, ANC controls, analytics and watch screens with compact geometry and utility-style typography.
+- Applied the same visual system to the Windows relay manager and ADB toolbox.
+
 ## 2.4.6 — Sound Studio
 - Reworked the overview hierarchy, studio grouping, card treatment and page motion.
 - Added hardware revision detection and gated B172-specific earbud controls.
