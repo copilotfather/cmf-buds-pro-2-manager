@@ -1,3 +1,19 @@
+## v2.4.9 · Play Update Shortcut
+
+### What's new
+
+- Made the Google Play update card open the app listing.
+
+---
+
+## v2.4.8 · Play Update Guidance
+
+### What's new
+
+- Added a clear note explaining that Play test builds and app updates are delivered through Google Play.
+
+---
+
 ## v2.4.7 · Nothing Edition
 
 ### What's new

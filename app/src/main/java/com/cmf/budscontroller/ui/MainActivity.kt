@@ -1010,6 +1010,25 @@ fun HiFiStudioBudsApp(
                             }
                         }
                     }
+                    } else {
+                        BentoCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            title = uiText("ОБНОВЛЕНИЯ ЧЕРЕЗ GOOGLE PLAY", "UPDATES VIA GOOGLE PLAY"),
+                            subtitle = uiText(
+                                "Откройте страницу приложения в Google Play для обновления.",
+                                "Open the app’s Google Play page to update."
+                            ),
+                            icon = Icons.Outlined.CloudDownload,
+                            accentColor = Color(0xFFE5242A),
+                            onClick = {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.cmf.budscontroller")
+                                    )
+                                )
+                            }
+                        )
                     }
                 }
 
